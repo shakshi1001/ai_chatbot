@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sara AI Chatbot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 650px;
+            height: 85vh;
+            background: #1e293b;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .header {
+            padding: 20px;
+            background: #263449;
+            text-align: center;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: #38bdf8;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            margin-bottom: 0;
+        }
+
+        #messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin: 12px 0;
+            border-radius: 12px;
+            max-width: 85%;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .user {
+            background: #2563eb;
+            margin-left: auto;
+        }
+
+        .bot {
+            background: #334155;
+            margin-right: auto;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px;
+            gap: 10px;
+            background: #263449;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #0ea5e9;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #0284c7;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+        <h2>🤖 Sara AI Chatbot</h2>
+        <p>Your friendly AI assistant</p>
+    </div>
+
+    <div id="messages">
+        <div class="message bot">
+            Hello! 👋 I'm Sara. How can I help you today?
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input
+            id="userInput"
+            type="text"
+            placeholder="Type your message..."
+        >
+        <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const button = document.getElementById("sendBtn");
+    const messages = document.getElementById("messages");
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    const userDiv = document.createElement("div");
+    userDiv.className = "message user";
+    userDiv.textContent = message;
+    messages.appendChild(userDiv);
+
+    input.value = "";
+    button.disabled = true;
+
+    const botDiv = document.createElement("div");
+    botDiv.className = "message bot";
+    botDiv.textContent = "Sara is typing...";
+    messages.appendChild(botDiv);
+
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({message: message})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.response || "Something went wrong.");
+        }
+
+        botDiv.textContent = data.response;
+
+    } catch (error) {
+        botDiv.textContent = "Sorry! Something went wrong. Please try again.";
+    }
+
+    button.disabled = false;
+    input.focus();
+    messages.scrollTop = messages.scrollHeight;
+}
+
+document.getElementById("userInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>
